@@ -1,0 +1,40 @@
+
+name: Build Kaj Kore Ay APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip kaj_kore_ay_flutter_source.zip
+
+      - name: Create Android project
+        working-directory: kaj_kore_ay_flutter
+        run: flutter create . --platforms android
+
+      - name: Build APK
+        working-directory: kaj_kore_ay_flutter
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kaj-Kore-Ay-APK
+          path: kaj_kore_ay_flutter/build/app/outputs/flutter-apk/app-release.apk
+          
